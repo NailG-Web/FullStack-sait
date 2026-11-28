@@ -20,7 +20,7 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
 
 COPY PascalABCNET-Console-net10.zip /tmp/pabc.zip
 RUN mkdir -p /opt/pabc && \
-    python -m zipfile -e /tmp/pabc.zip -d /opt/pabc && \
+    python -m zipfile -e /tmp/pabc.zip /opt/pabc && \
     rm /tmp/pabc.zip
 
 RUN useradd -m student
