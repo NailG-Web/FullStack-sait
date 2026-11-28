@@ -3,7 +3,7 @@ def Pascal_Code_Checker(code, input: list, output: list, name: str):
     import os
 
     current_dir = os.path.dirname(os.path.abspath(__file__))
-    compiler_path = os.path.join(os.path.abspath(os.path.join(current_dir, "..")), "Compiler_Folder", "pabcnetc.dll")
+    compiler_path = "/opt/pabc/PascalABCNET-Console-net10/pabcnetcclear.dll"
 
     file_name = f"{name}.pas"
     exe_file = f"{name}.exe"
@@ -19,21 +19,19 @@ def Pascal_Code_Checker(code, input: list, output: list, name: str):
             stderr=subprocess.STDOUT,
             text=True,
             encoding="utf-8",
-            timeout=5
+            timeout=25
         )
     except subprocess.TimeoutExpired:
-        return False, "Время ожидания истекло!", None
+        return False, "Время ожидания компиляции истекло!", None
     finally:
         if os.path.exists(file_name):
             os.remove(file_name)
 
     if not os.path.exists(exe_file):
-        return False, "Ошибка на стороне сервера. Попробуйте позже!", None
+        return False, "Ошибка компиляции!", None
 
     try:
         for index in range(len(output)):
-            
-            
             if index < len(input):
                 string_input = str(input[index]).strip() + "\n"
             else:
@@ -51,21 +49,21 @@ def Pascal_Code_Checker(code, input: list, output: list, name: str):
             ) 
 
             try:    
-                stdout, stdeer = run_process.communicate(input=string_input, timeout=1)
+                stdout, stdeer = run_process.communicate(input=string_input, timeout=5)
 
                 if run_process.returncode != 0:
+                    flag = True
                     return False, "Ошибка выполнения программы!", f"Ошибка на тесте: {index+1}.\n Ощибка:\n {stdeer}" 
 
                 if stdout.strip() != str(code_out).strip():
+                    flag = True
                     return False, "Задача решена неверно!", f"На тесте {index+1} допущена ошибка. \n Ожидалось: '{str(code_out).strip()}', \nПолучено: '{stdout.strip()}'"
-                else:
-                    return True, "Правильное решение!", True
             
             except subprocess.TimeoutExpired:
                 run_process.kill()
                 run_process.communicate()
                 return False, "Время ожидания истекло!", None
-    
+        return True, "Правильное решение!", True
     except Exception as e:
         return False, "Внутренняя ошибка сервера. Попробуйте позже!", str(e)
 
