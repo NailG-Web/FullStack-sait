@@ -28,7 +28,8 @@ def Pascal_Code_Checker(code, input: list, output: list, name: str):
             os.remove(file_name)
 
     if not os.path.exists(exe_file):
-        return False, "Ошибка компиляции!", None
+        err_msg = compile_process.stdout.strip() if compile_process.stdout else "Неизвестная ошибка компиляции"
+        return False, "Ошибка компиляции!", err_msg
 
     try:
         for index in range(len(output)):
