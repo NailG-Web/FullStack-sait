@@ -18,8 +18,8 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
     DOTNET_NOLOGO=true \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
 
+COPY PascalABCNET-Console-net10.zip /tmp/pabc.zip
 RUN mkdir -p /opt/pabc && \
-    wget -q https://pascalabc.net/downloads/PascalABCNET-Console-net10.zip -O /tmp/pabc.zip && \
     unzip -q /tmp/pabc.zip -d /opt/pabc && \
     rm /tmp/pabc.zip
 
