@@ -1,25 +1,27 @@
+FROM mcr.microsoft.com/dotnet/runtime:10.0 AS dotnet-runtime
+
 FROM python:3.10-slim
 
-# Устанавливаем .NET Runtime напрямую из встроенного репозитория Debian (без внешних ссылок)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    dotnet-runtime-8.0 \
+    libicu-dev \
+    libssl3 \
+    ca-certificates \
     wget \
     unzip \
-    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
-ENV DOTNET_NOLOGO=true \
-    DOTNET_CLI_TELEMETRY_OPTOUT=1 \
-    DOTNET_GCHeapHardLimit=0x10000000
+COPY --from=dotnet-runtime /usr/share/dotnet /usr/share/dotnet
+RUN ln -s /usr/share/dotnet/dotnet /usr/bin/dotnet
 
-# Скачиваем и распаковываем консольный компилятор PascalABC.NET
+ENV DOTNET_ROOT=/usr/share/dotnet \
+    DOTNET_CLI_HOME=/tmp/dotnet \
+    DOTNET_NOLOGO=true \
+    DOTNET_CLI_TELEMETRY_OPTOUT=1
+
 RUN mkdir -p /opt/pabc && \
-    wget -q https://pascalabc.net -O /tmp/pabc.zip && \
+    wget -q https://pascalabc.net/downloads/PascalABCNET-Console-net10.zip -O /tmp/pabc.zip && \
     unzip -q /tmp/pabc.zip -d /opt/pabc && \
     rm /tmp/pabc.zip
-
-# Создаём базовый runtimeconfig.json для запуска .exe через dotnet
-RUN echo '{"runtimeOptions":{"tfm":"net8.0","framework":{"name":"Microsoft.NETCore.App","version":"8.0.0"}}}' > /opt/pabc/pabc.runtimeconfig.json
 
 RUN useradd -m student
 
