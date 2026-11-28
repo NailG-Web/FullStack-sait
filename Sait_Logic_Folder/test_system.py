@@ -1,9 +1,11 @@
 def Pascal_Code_Checker(code, input: list, output: list, name: str):
     import subprocess
     import os
+    import glob
 
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    compiler_path = "/opt/pabc/PascalABCNET-Console-net10/pabcnetcclear.dll"
+    found_compilers = glob.glob("/opt/pabc/**/pabcnetcclear.dll", recursive=True)
+    if found_compilers:
+        compiler_path = found_compilers[0]
 
     file_name = f"{name}.pas"
     exe_file = f"{name}.exe"
