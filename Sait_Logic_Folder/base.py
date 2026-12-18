@@ -1,5 +1,4 @@
-def base():
-    conn = Data_Base_Connection()
+def base(conn):
     cursor = conn.cursor()
 
     cursor.execute('''
