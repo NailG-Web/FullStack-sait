@@ -19,8 +19,7 @@ ENV DOTNET_ROOT=/usr/share/dotnet \
     DOTNET_CLI_TELEMETRY_OPTOUT=1
 
 COPY PascalABCNET-Console-net10.zip /tmp/pabc.zip
-RUN mkdir -p /opt/pabc && \
-    python -m zipfile -e /tmp/pabc.zip /opt/pabc && \
+RUN python -c "import zipfile, os; z=zipfile.ZipFile('/tmp/pabc.zip'); [os.makedirs(os.path.dirname('/opt/pabc/'+n.replace('\\\\','/')), exist_ok=True) or open('/opt/pabc/'+n.replace('\\\\','/'),'wb').write(z.read(n)) for n in z.namelist() if not n.endswith(('/','\\\\'))]" && \
     rm /tmp/pabc.zip
 
 RUN useradd -m student
