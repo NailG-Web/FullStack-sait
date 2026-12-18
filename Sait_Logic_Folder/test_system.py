@@ -58,7 +58,7 @@ def Pascal_Code_Checker(code, input: list, output: list, name: str):
                     flag = True
                     return False, "Ошибка выполнения программы!", f"Ошибка на тесте: {index+1}.\n Ощибка:\n {stdeer}" 
 
-                if stdout.strip() != str(code_out).strip():
+                if stdout.strip().split() != str(code_out).strip().split():
                     flag = True
                     return False, "Задача решена неверно!", f"На тесте {index+1} допущена ошибка. \n Ожидалось: '{str(code_out).strip()}', \nПолучено: '{stdout.strip()}'"
             
