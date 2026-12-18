@@ -1,26 +1,21 @@
 def base():
-    import sqlite3
-    import os
-
-    Data_Folder_Path = os.path.join(os.path.dirname(__file__), '..', 'Data_Folder', 'database.db')
-
-    conn = sqlite3.connect(Data_Folder_Path)
+    conn = Data_Base_Connection()
     cursor = conn.cursor()
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS users (
-                login TEXT UNIQUE NOT NULL,
-                name TEXT NOT NULL,
-                surname TEXT NOT NULL,
-                password TEXT NOT NULL,
-                task_complated INTEGER NOT NULL DEFAULT 0
+            login VARCHAR(255) UNIQUE NOT NULL,
+            name VARCHAR(255) NOT NULL,
+            surname VARCHAR(255) NOT NULL,
+            password VARCHAR(255) NOT NULL,
+            task_complated INT NOT NULL DEFAULT 0
         )
     ''')
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS tasks (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
+            id INT PRIMARY KEY AUTO_INCREMENT,
+            title VARCHAR(255) NOT NULL,
             text TEXT NOT NULL,
             inputs TEXT NOT NULL,
             outputs TEXT NOT NULL
@@ -29,9 +24,9 @@ def base():
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS user_tasks (
-            login TEXT,
-            task_id INTEGER,
-            task_status TEXT DEFAULT 'f',
+            login VARCHAR(255),
+            task_id INT,
+            task_status VARCHAR(10) DEFAULT 'f',
             PRIMARY KEY (login, task_id),
             FOREIGN KEY (login) REFERENCES users(login),
             FOREIGN KEY (task_id) REFERENCES tasks(id)
@@ -39,8 +34,10 @@ def base():
     ''')
 
     cursor.execute('''
-        INSERT OR IGNORE INTO users (login, name, surname, password)
+        INSERT IGNORE INTO users (login, name, surname, password)
         VALUES ('adminaccount', 'Наиль', 'Галязутинов', 'pass123')
     ''')
 
     conn.commit()
+    cursor.close()
+    conn.close()
